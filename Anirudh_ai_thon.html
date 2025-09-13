@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Learning Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f4f4f4; text-align: center;}
+        .container { display: flex; flex-wrap: wrap; gap: 20px; }
+        .section { flex: 1; min-width: 300px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        #code-editor { height: 400px; }
+        #analysis-output { height: 300px; overflow-y: auto; background: #f9f9f9; padding: 10px; border: 1px solid #ddd; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .tutorial-step { margin-bottom: 10px; }
+        .exercise { margin-bottom: 20px; }
+        header{ background-color: #003366; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Code Learning Assistant</h1>
+        <h2>Your personal coding tutor</h2>
+        <h2>by-<br>MR.DEEMED TO BE UNIVERSITY</h2>
+        <p>Analyze code, detect errors, get debugging suggestions, generate exercises, and follow interactive tutorials.</p>
+    </header>
+    <div class="container">
+        <div class="section">
+            <h2>Code Editor</h2>
+            <textarea id="code-editor"></textarea>
+            <button onclick="analyzeCode()">Analyze Code</button>
+            <button onclick="generateExercise()">Generate Exercise</button>
+        </div>
+        <div class="section">
+            <h2>Analysis & Debugging</h2>
+            <div id="analysis-output"></div>
+        </div>
+        <div class="section">
+            <h2>Interactive Tutorials</h2>
+            <div id="tutorial-content">
+                <button onclick="startTutorial()">Start JavaScript Basics Tutorial</button>
+                <div id="tutorial-steps"></div>
+            </div>
+        </div>
+        <div class="section">
+            <h2>Exercises</h2>
+            <div id="exercise-content">
+                <p>Click "Generate Exercise" to get a coding challenge.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
+    <script>
+        const editor = CodeMirror.fromTextArea(document.getElementById('code-editor'), {
+            lineNumbers: true,
+            mode: 'javascript',
+            theme: 'monokai'
+        });
+
+        function analyzeCode() {
+            const code = editor.getValue();
+            const output = document.getElementById('analysis-output');
+            output.innerHTML = '';
+
+            // Simple error detection for JavaScript
+            try {
+                // Check for common syntax errors
+                const errors = [];
+                if (code.includes('console.log(') && !code.includes(');')) {
+                    errors.push('Missing closing parenthesis or semicolon in console.log.');
+                }
+                if (code.includes('function') && !code.includes('}')) {
+                    errors.push('Unclosed function block.');
+                }
+                if (code.includes('if') && !code.includes(')')) {
+                    errors.push('Missing closing parenthesis in if statement.');
+                }
+
+                if (errors.length > 0) {
+                    output.innerHTML = '<h3>Detected Errors:</h3><ul>' + errors.map(e => '<li>' + e + '</li>').join('') + '</ul>';
+                    output.innerHTML += '<h3>Debugging Suggestions:</h3><ul><li>Check for missing brackets, parentheses, or semicolons.</li><li>Use proper indentation.</li><li>Test small parts of code incrementally.</li></ul>';
+                } else {
+                    output.innerHTML = '<p>No obvious errors detected. Code looks good!</p>';
+                }
+
+                // Attempt to run the code (in a safe way, but limited)
+                // Note: In a real app, use a sandbox like JSFiddle or eval in iframe
+                try {
+                    eval(code);
+                    output.innerHTML += '<p>Code executed without runtime errors.</p>';
+                } catch (e) {
+                    output.innerHTML += '<p>Runtime Error: ' + e.message + '</p>';
+                    output.innerHTML += '<h3>Debugging Suggestions:</h3><ul><li>Check variable declarations.</li><li>Ensure functions are defined before use.</li><li>Verify data types.</li></ul>';
+                }
+            } catch (e) {
+                output.innerHTML = '<p>Syntax Error: ' + e.message + '</p>';
+            }
+        }
+
+        const exercises = [
+            { title: 'Hello World', description: 'Write a function that returns "Hello, World!".', solution: 'function hello() { return "Hello, World!"; }' },
+            { title: 'Sum Array', description: 'Write a function that sums all numbers in an array.', solution: 'function sumArray(arr) { return arr.reduce((a,b)=>a+b,0); }' },
+            { title: 'Reverse String', description: 'Write a function that reverses a string.', solution: 'function reverse(str) { return str.split("").reverse().join(""); }' }
+        ];
+
+        function generateExercise() {
+            const randomExercise = exercises[Math.floor(Math.random() * exercises.length)];
+            const content = document.getElementById('exercise-content');
+            content.innerHTML = `<div class="exercise"><h3>${randomExercise.title}</h3><p>${randomExercise.description}</p><button onclick="showSolution('${randomExercise.solution}')">Show Solution</button></div>`;
+        }
+
+        function showSolution(solution) {
+            alert('Solution:\n' + solution);
+        }
+
+        const tutorialSteps = [
+            { step: 1, content: 'JavaScript is a programming language used for web development. It runs in the browser.' },
+            { step: 2, content: 'Variables are declared with var, let, or const. Example: let name = "John";' },
+            { step: 3, content: 'Functions are blocks of code. Example: function greet() { console.log("Hello!"); }' },
+            { step: 4, content: 'Use if statements for conditions. Example: if (x > 5) { console.log("Big"); }' },
+            { step: 5, content: 'Loops repeat code. Example: for (let i = 0; i < 5; i++) { console.log(i); }' }
+        ];
+
+        let currentStep = 0;
+
+        function startTutorial() {
+            currentStep = 0;
+            showStep();
+        }
+
+        function showStep() {
+            const stepsDiv = document.getElementById('tutorial-steps');
+            if (currentStep < tutorialSteps.length) {
+                const step = tutorialSteps[currentStep];
+                stepsDiv.innerHTML = `<div class="tutorial-step"><h4>Step ${step.step}</h4><p>${step.content}</p><button onclick="nextStep()">Next</button></div>`;
+            } else {
+                stepsDiv.innerHTML = '<p>Tutorial completed!</p>';
+            }
+        }
+
+        function nextStep() {
+            currentStep++;
+            showStep();
+        }
+    </script>
+</body>
+</html>
